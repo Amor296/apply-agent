@@ -78,6 +78,8 @@ class Project(BaseModel):
     stars: int = 0
     updated: str = ""           # last push, YYYY-MM-DD
     source: Literal["manual", "github"] = "manual"
+    team: list[str] = []        # teammates; empty = solo
+    my_part: str = ""           # what you did yourself: the only part an output may claim
     bullets: list[str] = []
 
 
@@ -99,6 +101,7 @@ class Profile(BaseModel):
     projects: list[Project] = []
     skills: dict[str, list[str]] = {}
     spoken_languages: list[Language] = []
+    affiliations: list[str] = []
     certificates: list[Certificate] = []
 
     def todos(self) -> list[str]:

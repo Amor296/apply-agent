@@ -19,7 +19,7 @@ Paste a job or internship posting and get, in under 2 minutes:
 
 ## 3. Rules that never change
 
-- **R1. No invented facts.** Every company, title, date, number, degree and skill in an output must exist in the profile. A verifier checks this on every output, and the target is zero violations.
+- **R1. No invented facts.** Every company, title, date, number, degree and skill in an output must exist in the profile. A verifier checks this on every output, and the target is zero violations. For a team project the CV names it as a team project and claims only `my_part`, never the whole team's work.
 - **R2. A human approves every submission.** The agent never presses the final submit without an explicit yes for that application.
 - **R3. Respect the sites.** No CAPTCHA solving, no bypassing bot protection, no automation where a site's terms forbid it (LinkedIn included). On those sites the agent prepares everything and opens the page; you submit.
 - **R4. Personal data stays local.** The profile, CVs and tracker are git-ignored and never leave the machine except to the LLM API call that writes text.
