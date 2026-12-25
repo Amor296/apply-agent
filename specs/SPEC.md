@@ -64,9 +64,10 @@ Each task is done only when its test passes. Tests are written before the code.
 | # | Task | Test and pass bar |
 |---|---|---|
 | T1 | Profile schema + import from an existing CV (PDF or DOCX) | 3 real CVs imported; 95% or more of fields match a hand-made answer |
+| T1c | GitHub import: every repo becomes a project (description, topics, languages, README summary, last push), private ones only when named | On the real account, every non-fork repo with something to say is imported, no duplicate of a hand-written project or job |
 | T2 | Posting reader: title, level, required and nice-to-have skills | 20 hand-labelled postings; 85% or more of required skills found, 80% or more precision |
 | T3 | Match score: keyword overlap + embedding similarity | On 10 postings, the order of the scores agrees with a hand ranking (Spearman 0.7 or more) |
-| T4 | CV writer: choose, order and rephrase bullets with the posting's words | R1 verifier finds 0 invented facts on all 20 postings |
+| T4 | CV writer: choose, order and rephrase bullets with the posting's words; pick the 2 to 4 GitHub projects that best match the posting (a data role gets the data projects, a football role gets the football ones) | R1 verifier finds 0 invented facts on all 20 postings |
 | T5 | ATS check: render, extract text, find sections and keywords | 100% of sections recovered; keyword coverage reported before and after tailoring |
 | T6 | Export: one-column DOCX and PDF template | Both files open; extracted text equals the source content |
 | T7 | Cover letter | 0 invented facts; 250 words or fewer; names the company and the role |
@@ -75,7 +76,7 @@ Each task is done only when its test passes. Tests are written before the code.
 | T10 | Apply agent for open forms (Greenhouse, Lever, Workable, simple company forms) | On 5 test forms, 100% of required fields filled correctly; it stops before submit every time |
 | T11 | Other sites (LinkedIn, Wuzzuf, ...): prepare, open the page, copy-ready answers | The page opens with the files and answers ready; nothing is submitted by the agent |
 
-Order: T1 → T2 → T3 → T5 → T4 → T6 → T7 → T8 → T9 → T10 → T11. The ATS check (T5) comes before the writer (T4) so the writer is measured from its first version.
+Order: T1 → T1c → T2 → T3 → T5 → T4 → T6 → T7 → T8 → T9 → T10 → T11. The ATS check (T5) comes before the writer (T4) so the writer is measured from its first version.
 
 ## 7. Evaluation set
 

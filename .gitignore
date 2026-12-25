@@ -5,3 +5,4 @@ applications.*
 .env
 __pycache__/
 .venv/
+github_projects.yaml

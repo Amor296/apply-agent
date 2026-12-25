@@ -72,7 +72,12 @@ class Experience(Dated):
 class Project(BaseModel):
     name: str
     url: str = ""
+    description: str = ""
     tags: list[str] = []
+    languages: list[str] = []   # from GitHub, largest first
+    stars: int = 0
+    updated: str = ""           # last push, YYYY-MM-DD
+    source: Literal["manual", "github"] = "manual"
     bullets: list[str] = []
 
 
@@ -123,9 +128,20 @@ class Profile(BaseModel):
                          *(b for p in self.projects for b in p.bullets),
                          *(h for e in self.education for h in e.highlights)])
         numbers = set(re.findall(r"\d[\d,.]*\+?", text))
-        skills = {s for group in self.skills.values() for s in group}
+        skills = {s for group in self.skills.values() for s in group} \
+            | {lang for p in self.projects for lang in p.languages}
         return {"orgs": orgs, "roles": roles, "dates": dates, "numbers": numbers, "skills": skills}
 
 
-def load(path: str | Path) -> Profile:
-    return Profile.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+def load(path: str | Path, github: str | Path | None = None) -> Profile:
+    """Load a profile; if a github_projects.yaml exists, add its projects not already listed by hand."""
+    path = Path(path)
+    profile = Profile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    gh = Path(github) if github else path.with_name("github_projects.yaml")
+    if gh.exists():
+        key = lambda name: re.sub(r"[^a-z0-9]", "", name.lower())
+        have = {key(p.name) for p in profile.projects} | {key(e.org) for e in profile.experience}
+        for item in yaml.safe_load(gh.read_text(encoding="utf-8")) or []:
+            if key(item["name"]) not in have:   # already written by hand, as a project or a job
+                profile.projects.append(Project.model_validate(item))
+    return profile
