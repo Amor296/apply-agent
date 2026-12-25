@@ -1,0 +1,12 @@
+# T3 hand ranking: how well Amr fits each held-out posting, best first.
+# Written and committed before the matcher exists. Amr: B.Sc. CS (AI major), graduates 2027-06, Cairo.
+- {posting: 26, why: "Scale AI new grad: bachelor, graduates in its window; full-stack web apps, APIs, Python, TypeScript, React (Midan); LLMs and agents as a bonus. Gap: no previous internship"}
+- {posting: 27, why: "Databricks new grad: graduates in its window; Python, algorithms, data structures, OOP, end-to-end projects (Midan)"}
+- {posting: 24, why: "Roblox early career: any degree; Python and software engineering through projects"}
+- {posting: 22, why: "Coinbase security intern: Python, LLM APIs, GitHub; missing security tooling, prompt injection, AWS"}
+- {posting: 23, why: "Lyft full-stack intern: strong skill overlap (Python, JavaScript, React, TypeScript, Git, databases) but needs a Canadian university and graduation from Dec 2027"}
+- {posting: 30, why: "Stripe security new grad: programming and teamwork fit, little security; must graduate by summer 2026"}
+- {posting: 21, why: "Stripe ML intern: very strong skills (Python, pandas, scikit-learn, ML, RL, LLMs) but needs a master's"}
+- {posting: 25, why: "Pinterest data science intern: SQL, Python, ML fit, but needs a master's"}
+- {posting: 28, why: "Duolingo AI research intern: needs a PhD and publications"}
+- {posting: 29, why: "Airbnb data science intern: needs a PhD in economics or statistics and a US university"}
