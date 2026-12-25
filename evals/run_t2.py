@@ -14,15 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from apply_agent.skills import score  # noqa: E402
 
-OUT = ROOT / "evals" / "out" / "t2"
+SET = "holdout" if "--holdout" in sys.argv else ""
+BASE = ROOT / "evals" / SET if SET else ROOT / "evals"
+OUT = ROOT / "evals" / "out" / ("t2-holdout" if SET else "t2")
 OUT.mkdir(parents=True, exist_ok=True)
 cached = "--cached" in sys.argv
 rows, tot = [], {"label": 0, "found": 0, "pred": 0, "correct": 0}
 level_ok = title_ok = degree_ok = 0
 empty_ok = []
-for post in sorted((ROOT / "evals" / "postings").glob("*.md")):
+for post in sorted((BASE / "postings").glob("*.md")):
     n = post.stem
-    label = yaml.safe_load((ROOT / "evals" / "labels" / f"{n}.yaml").read_text(encoding="utf-8"))
+    label = yaml.safe_load((BASE / "labels" / f"{n}.yaml").read_text(encoding="utf-8"))
     cache = OUT / f"{n}.json"
     if cache.exists() or cached:
         pred = json.loads(cache.read_text(encoding="utf-8"))
@@ -51,19 +53,19 @@ for post in sorted((ROOT / "evals" / "postings").glob("*.md")):
                 f"{pred['min_degree']}{'' if pred['min_degree'] == label['min_degree'] else ' ✗ (' + label['min_degree'] + ')'} |")
 recall = tot["found"] / tot["label"]
 precision = tot["correct"] / tot["pred"]
-report = f"""# T2 results
+report = f"""# T2 results{' (held-out set)' if SET else ''}
 
 | Metric | Result | Target |
 |---|---|---|
 | Required-skill recall | **{recall:.2f}** ({tot['found']}/{tot['label']}) | 0.85 |
 | Required-skill precision | **{precision:.2f}** ({tot['correct']}/{tot['pred']}) | 0.80 |
-| Level correct | **{level_ok}/20** | 18 |
-| Title correct | **{title_ok}/20** | 20 |
-| Minimum degree correct | **{degree_ok}/20** | (tracked) |
+| Level correct | **{level_ok}/{len(rows)}** | 90% |
+| Title correct | **{title_ok}/{len(rows)}** | all |
+| Minimum degree correct | **{degree_ok}/{len(rows)}** | (tracked) |
 | Postings with no skills: skills invented | {', '.join(f'{n}: {p}' for n, p in empty_ok)} | 0 |
 
 | # | Company | Recall | Precision | Level | Degree |
 |---|---|---|---|---|---|
 """ + "\n".join(rows) + "\n"
-(ROOT / "evals" / "report_t2.md").write_text(report, encoding="utf-8")
+(ROOT / "evals" / ("report_t2_holdout.md" if SET else "report_t2.md")).write_text(report, encoding="utf-8")
 print(report)
