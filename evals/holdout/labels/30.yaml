@@ -1,0 +1,25 @@
+title: Security Engineer, New Grad
+company: Stripe
+level: junior
+location: Dublin
+min_degree: bachelor
+required:
+- Programming
+- - Java
+  - Ruby
+  - Python
+  - JavaScript
+  - Scala
+  - Go
+- Teamwork
+- Research
+- Security
+nice:
+- Code Review
+- Cybersecurity
+- Digital Forensics
+- Incident Response
+- OWASP Top 10
+- SQL
+- Cloud Computing
+- Threat Modeling

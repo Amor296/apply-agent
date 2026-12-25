@@ -1,0 +1,19 @@
+title: Security Engineer Intern
+company: Coinbase
+level: intern
+location: Hybrid - New York, NY
+min_degree: bachelor
+required:
+- - Python
+  - Go
+- Software Development
+- LLMs
+- - Burp Suite
+  - Semgrep
+  - Fuzzing
+  - Metasploit
+- Prompt Injection
+- Communication
+- GitHub
+- AWS
+nice: []

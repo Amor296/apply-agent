@@ -1,0 +1,24 @@
+title: Master's Machine Learning Engineer, Intern
+company: Stripe
+level: intern
+location: Toronto
+min_degree: master
+required:
+- Programming
+- Machine Learning
+- - Python
+  - Scala
+  - Spark
+- - Pandas
+  - NumPy
+  - scikit-learn
+- - Supervised Learning
+  - Unsupervised Learning
+  - MLOps
+  - LLMs
+  - Reinforcement Learning
+- Teamwork
+nice:
+- Publications
+- Testing
+- Communication
