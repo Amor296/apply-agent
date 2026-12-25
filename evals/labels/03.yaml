@@ -8,7 +8,11 @@ required:
 - Python
 - Statistics
 - Machine Learning
-- Regression
-- Decision Trees
-- Unsupervised Learning
+- - Regression
+  - Decision Trees
+  - Unsupervised Learning
+  - Causal Inference
+  - Stochastic Processes
+  - Time Series Forecasting
+- Teamwork
 nice: []

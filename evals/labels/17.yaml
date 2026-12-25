@@ -3,5 +3,10 @@ company: Samsara
 level: intern
 location: London, UK
 min_degree: bachelor
-required: []
-nice: []
+required:
+- AI Tools
+- Problem Solving
+- Research
+nice:
+- Hackathons
+- Side Projects

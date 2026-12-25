@@ -5,18 +5,24 @@ location: Toronto, Canada
 min_degree: master
 required:
 - Python
-- SQL
-- R
-- NumPy
-- scikit-learn
-- PyTorch
-- TensorFlow
-- Keras
+- - NumPy
+  - scikit-learn
+  - PyTorch
+  - TensorFlow
+  - Keras
+- - NumPy
+  - SpaCy
+  - NLTK
+  - scikit-learn
+  - TensorFlow
+  - Keras
 - Experimental Design
 - Exploratory Data Analysis
 - - Optimization
   - Machine Learning
   - Statistics
 nice:
+- SQL
+- R
 - Marketplace Design
 - Transportation

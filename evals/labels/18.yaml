@@ -3,7 +3,14 @@ company: Wolt
 level: intern
 location: Helsinki, Finland
 min_degree: bachelor
-required: []
+required:
+- Databases
+- SQL
+- Algorithms
+- Data Structures
+- - Python
+  - Java
+  - Kotlin
 nice:
 - Software Engineering Internship
 - AI Tools
