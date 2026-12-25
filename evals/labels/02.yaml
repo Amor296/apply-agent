@@ -1,0 +1,26 @@
+title: Machine Learning Intern 2027 (Zurich)
+company: Pinterest
+level: intern
+location: Zurich, Switzerland
+min_degree: master
+required:
+- Machine Learning
+- - Hadoop
+  - Spark
+- - Java
+  - C++
+  - Python
+  - TensorFlow
+  - PyTorch
+  - MLflow
+- Research
+- Communication
+- Teamwork
+nice:
+- Ranking
+- Computer Vision
+- NLP
+- Recommender Systems
+- Embeddings
+- Information Retrieval
+- Stream Processing

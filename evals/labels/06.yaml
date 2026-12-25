@@ -1,0 +1,19 @@
+title: Machine Learning Engineer Intern
+company: Coinbase
+level: intern
+location: San Francisco, USA
+min_degree: phd
+required:
+- Machine Learning
+- Deep Learning
+- Research
+- - PyTorch
+  - TensorFlow
+- Supervised Learning
+- Unsupervised Learning
+- Reinforcement Learning
+- Git
+- Testing
+- Python
+- Generative AI
+nice: []
