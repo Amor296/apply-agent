@@ -1,0 +1,7 @@
+# personal data never goes to git
+profile.yaml
+out/
+applications.*
+.env
+__pycache__/
+.venv/
