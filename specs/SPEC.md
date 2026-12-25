@@ -31,7 +31,7 @@ Paste a job or internship posting and get, in under 2 minutes:
 ## 4. Out of scope for v1
 
 - Mass applying (many postings with one click)
-- Finding postings automatically (job search and scraping)
+- Scraping sites that forbid it (LinkedIn, Wuzzuf): you paste those postings
 - Interview preparation
 
 ## 5. Design
@@ -78,6 +78,7 @@ Each task is done only when its test passes. Tests are written before the code.
 | T8 | Web UI: paste a posting, download the files | One full posting done in under 2 minutes |
 | T9 | Tracker: CSV/XLSX of applications and status | Every generated or submitted application adds one row |
 | T10 | Apply agent for open forms (Greenhouse, Lever, Workable, simple company forms) | On 5 test forms, 100% of required fields filled correctly; it stops before submit every time |
+| T12 | Daily finder: public job boards of about 120 Egyptian startups; new internship or junior tech postings in Egypt or remote are read, scored and emailed every morning | Each posting is reported once; a bad page does not stop the run; dry run on 2026-12-25 read 65 jobs on 11 boards |
 | T11 | Other sites (LinkedIn, Wuzzuf, ...): prepare, open the page, copy-ready answers | The page opens with the files and answers ready; nothing is submitted by the agent |
 
 Order: T1 → T1c → T2 → T3 → T5 → T4 → T6 → T7 → T8 → T9 → T10 → T11. The ATS check (T5) comes before the writer (T4) so the writer is measured from its first version.

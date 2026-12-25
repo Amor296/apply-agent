@@ -6,3 +6,4 @@ applications.*
 __pycache__/
 .venv/
 github_projects.yaml
+run-daily.bat
