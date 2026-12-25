@@ -94,8 +94,14 @@ class Certificate(BaseModel):
     note: str = ""
 
 
+class Preferences(BaseModel):
+    locations: list[str] = []   # e.g. [Egypt, Remote]; empty = anywhere
+    types: list[str] = []       # e.g. [internship, junior]
+
+
 class Profile(BaseModel):
     contact: Contact
+    preferences: Preferences = Preferences()
     education: list[Education] = []
     experience: list[Experience] = []
     projects: list[Project] = []

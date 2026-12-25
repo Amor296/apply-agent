@@ -6,6 +6,10 @@ Status: draft v0.1 · 2026-12-25
 
 Applying for a job or internship well takes 30 to 60 minutes per posting. You rewrite the CV around the posting's words, check it survives the company's applicant tracking system (ATS), write a cover letter, fill the form, and keep track of where you applied. Most students skip these steps and send one generic CV everywhere, and ATS filters drop it before a person reads it.
 
+## Target user for v1
+
+A final-year student in Egypt: internships first, then junior roles, **in Egypt or fully remote**. A posting abroad that needs relocation is not eligible.
+
 ## 2. Goal
 
 Paste a job or internship posting and get, in under 2 minutes:

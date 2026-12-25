@@ -69,6 +69,27 @@ def _find(option: str, sources) -> str:
     return ""
 
 
+EGYPT = re.compile(r"\b(egypt|cairo|giza|alexandria|new cairo|6th of october|smart village|maadi|heliopolis|nasr city)\b", re.I)
+REMOTE = re.compile(r"\b(remote|anywhere|work from home|wfh)\b", re.I)
+# a remote posting tied to a region the candidate is not in ("Remote, US", "Remote - UK")
+REGION_LOCK = re.compile(r"\b(us|usa|united states|canada|uk|united kingdom|ireland|india|europe|eu|germany|singapore|luxembourg|"
+                         r"[A-Z]{2})\b")
+
+
+def location_ok(location: str, wanted: list[str]) -> bool:
+    """True if a posting's location fits the wanted places (Egypt and/or Remote)."""
+    if not wanted or not location:
+        return True   # unknown: do not block, the reasons list stays empty
+    want = {w.lower() for w in wanted}
+    if "egypt" in want and EGYPT.search(location):
+        return True
+    if "remote" in want and REMOTE.search(location):
+        rest = REMOTE.sub("", location)
+        locked = REGION_LOCK.search(rest) and not re.search(r"\b(emea|mena|middle east|africa|worldwide|global|anywhere)\b", rest, re.I)
+        return not locked
+    return False
+
+
 def match(profile: Profile, posting: dict) -> Match:
     sources = _sources(profile)
 
@@ -88,6 +109,8 @@ def match(profile: Profile, posting: dict) -> Match:
     need = DEGREES.get(posting.get("min_degree", "none"), 0)
     if degree_level(profile) < need:
         reasons.append(f"needs a {posting['min_degree']} degree")
+    if not location_ok(posting.get("location", ""), profile.preferences.locations):
+        reasons.append(f"location {posting.get('location')} is not in {', '.join(profile.preferences.locations)}")
     cov = lambda rs: sum(bool(r.found) for r in rs) / len(rs) if rs else None
     parts = [(0.8, cov(req)), (0.2, cov(nice))]
     parts = [(w, c) for w, c in parts if c is not None]
