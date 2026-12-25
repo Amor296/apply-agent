@@ -1,0 +1,51 @@
+# Fictional person, used by the public tests and evals.
+contact:
+  name: Mona Hassan
+  title: Data Analyst
+  email: mona.hassan@example.com
+  city: Alexandria, Egypt
+  github: https://github.com/example
+  linkedin: TODO
+
+education:
+  - school: Alexandria University
+    degree: B.Sc. in Statistics
+    start: 2022-09
+    end: 2026-06
+    grade: Excellent
+    highlights:
+      - Graduation project on demand forecasting for 3 pharmacies
+
+experience:
+  - role: Data Analyst Intern
+    org: Nile Retail
+    start: 2025-07
+    end: 2025-09
+    tags: [sql, dashboards]
+    bullets:
+      - Built 4 Power BI dashboards used by the sales team every week
+      - Cut a monthly report from 2 days to 3 hours with SQL and Python
+  - role: Volunteer Instructor
+    org: Code Club Alex
+    start: 2024-02
+    end: present
+    bullets:
+      - Teaches Python basics to 25 high-school students every term
+
+projects:
+  - name: Bus Delay Predictor
+    url: https://github.com/example/bus-delay
+    bullets:
+      - Predicted bus delays from 120k trips with scikit-learn (MAE 2.4 minutes)
+
+skills:
+  languages: [Python, SQL]
+  data: [pandas, scikit-learn, Power BI]
+
+spoken_languages:
+  - {name: Arabic, level: Native}
+  - {name: English, level: C1}
+
+certificates:
+  - name: Google Data Analytics
+    issuer: Google

@@ -1,0 +1,131 @@
+"""The master profile: every fact the agent is allowed to use (spec rule R1)."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+TODO = "TODO"
+Month = str  # "YYYY-MM", "present" or "TODO"
+MONTH_RE = re.compile(r"^(\d{4}-(0[1-9]|1[0-2])|present|TODO)$")
+
+
+def _month(v):
+    v = str(v)
+    if not MONTH_RE.match(v):
+        raise ValueError(f"date must be YYYY-MM, 'present' or TODO, got {v!r}")
+    return v
+
+
+class Dated(BaseModel):
+    start: Month = TODO
+    end: Month = TODO
+
+    _check_start = field_validator("start", "end", mode="before")(_month)
+
+    @model_validator(mode="after")
+    def _order(self):
+        if TODO not in (self.start, self.end) and self.end != "present" and self.end < self.start:
+            raise ValueError(f"end {self.end} is before start {self.start}")
+        return self
+
+
+class Contact(BaseModel):
+    name: str = Field(min_length=2)
+    title: str = ""
+    email: str
+    phone: str = ""
+    city: str = ""
+    github: str = ""
+    linkedin: str = ""
+    website: str = ""
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v):
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", v, re.I):
+            raise ValueError(f"not an email: {v!r}")
+        return v
+
+
+class Education(Dated):
+    school: str
+    degree: str = TODO
+    city: str = ""
+    status: str = ""
+    grade: str = ""
+    highlights: list[str] = []
+
+
+class Experience(Dated):
+    role: str
+    org: str
+    kind: str = ""
+    url: str = ""
+    tags: list[str] = []
+    bullets: list[str] = []
+
+
+class Project(BaseModel):
+    name: str
+    url: str = ""
+    tags: list[str] = []
+    bullets: list[str] = []
+
+
+class Language(BaseModel):
+    name: str
+    level: Literal["Native", "C2", "C1", "B2", "B1", "A2", "A1"]
+
+
+class Certificate(BaseModel):
+    name: str
+    issuer: str = TODO
+    note: str = ""
+
+
+class Profile(BaseModel):
+    contact: Contact
+    education: list[Education] = []
+    experience: list[Experience] = []
+    projects: list[Project] = []
+    skills: dict[str, list[str]] = {}
+    spoken_languages: list[Language] = []
+    certificates: list[Certificate] = []
+
+    def todos(self) -> list[str]:
+        """Paths of every field whose value is or contains TODO."""
+        out = []
+
+        def walk(v, path):
+            if isinstance(v, dict):
+                for k, x in v.items():
+                    walk(x, f"{path}.{k}" if path else k)
+            elif isinstance(v, list):
+                for i, x in enumerate(v):
+                    walk(x, f"{path}[{i}]")
+            elif isinstance(v, str) and TODO in v:
+                out.append(path)
+
+        walk(self.model_dump(), "")
+        return out
+
+    def facts(self) -> dict[str, set[str]]:
+        """What an output may mention: orgs, roles, dates, numbers, skills (rule R1)."""
+        orgs = {e.org for e in self.experience} | {e.school for e in self.education} \
+            | {p.name for p in self.projects} | {c.issuer for c in self.certificates if c.issuer != TODO}
+        roles = {e.role for e in self.experience} | {e.degree for e in self.education if e.degree != TODO}
+        dates = {d for x in [*self.experience, *self.education] for d in (x.start, x.end) if d != TODO}
+        text = " ".join([*(b for e in self.experience for b in e.bullets),
+                         *(b for p in self.projects for b in p.bullets),
+                         *(h for e in self.education for h in e.highlights)])
+        numbers = set(re.findall(r"\d[\d,.]*\+?", text))
+        skills = {s for group in self.skills.values() for s in group}
+        return {"orgs": orgs, "roles": roles, "dates": dates, "numbers": numbers, "skills": skills}
+
+
+def load(path: str | Path) -> Profile:
+    return Profile.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
