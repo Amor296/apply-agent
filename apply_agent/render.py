@@ -19,7 +19,7 @@ def _date(d: str) -> str:
 
 def _span(it: dict) -> str:
     a, b = _date(it.get("start", "")), _date(it.get("end", ""))
-    return f"{a} – {b}" if a and b else a or b
+    return f"{a} - {b}" if a and b else a or b
 
 
 PDF_CONTACT = ("email", "phone", "city", "github")   # the PDF shows exactly these, in this order (Amr's choice)
