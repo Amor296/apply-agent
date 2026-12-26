@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from .matcher import _aliases
-from .render import SECTIONS, blocks
+from .render import PDF_CONTACT, SECTIONS, blocks
 from .skills import groups
 
 
@@ -23,6 +23,7 @@ def _flat(s: str) -> str:
 
 
 def check(path: str | Path, cv: dict, posting: dict | None = None) -> dict:
+    path = Path(path)
     text = extract(path)
     flat = _flat(text)
     want = [s for s in SECTIONS if any(k == "heading" and t == s for k, t in blocks(cv))]
@@ -30,7 +31,8 @@ def check(path: str | Path, cv: dict, posting: dict | None = None) -> dict:
     pos = [next((i for i, l in enumerate(lines_l) if l == s.lower()), -1) for s in want]
     sections_ok = sum(p >= 0 for p in pos)
     in_order = all(a < b for a, b in zip([p for p in pos if p >= 0], [p for p in pos if p >= 0][1:]))
-    lines = [t for k, t in blocks(cv) if k != "heading"]
+    fields = PDF_CONTACT if path.suffix == ".pdf" else ("email", "phone", "city", "linkedin", "github", "website")
+    lines = [t for k, t in blocks(cv, fields) if k != "heading"]
     content_ok = sum(_flat(t) in flat for t in lines)
     c = cv.get("contact", {})
     report = {

@@ -22,11 +22,14 @@ def _span(it: dict) -> str:
     return f"{a} – {b}" if a and b else a or b
 
 
-def blocks(cv: dict) -> list[tuple[str, str]]:
+PDF_CONTACT = ("email", "phone", "city", "github")   # the PDF shows exactly these, in this order (Amr's choice)
+
+
+def blocks(cv: dict, contact_fields=("email", "phone", "city", "linkedin", "github", "website")) -> list[tuple[str, str]]:
     """The CV as (kind, text) lines, shared by both formats so DOCX and PDF say the same thing.
     kinds: name, headline, contact, heading, title, meta, bullet, text."""
     c = cv.get("contact", {})
-    contact = [c.get(k, "") for k in ("email", "phone", "city", "linkedin", "github", "website")]
+    contact = [c.get(k, "") for k in contact_fields]
     out = [("name", cv.get("name", "")), ("headline", cv.get("headline", "")),
            ("contact", " | ".join(x for x in contact if x and x != "TODO"))]
     if cv.get("summary"):
@@ -106,7 +109,7 @@ def to_pdf(cv: dict, path: str | Path) -> Path:
     else:   # core font: Latin-1 only
         fam, clean = "Helvetica", (lambda s: s.replace("–", "-").replace("’", "'").encode("latin-1", "replace").decode("latin-1"))
     w = pdf.w - pdf.l_margin - pdf.r_margin
-    for kind, t in blocks(cv):
+    for kind, t in blocks(cv, PDF_CONTACT):
         t = clean(t)
         if kind == "name":
             pdf.set_font(fam, "B", 20); pdf.multi_cell(w, 9, t)
