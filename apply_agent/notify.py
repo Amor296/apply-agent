@@ -30,9 +30,9 @@ def send(subject: str, html: str | None = None, to: str | None = None, text: str
         main, sub = (kind or "application/octet-stream").split("/")
         msg.add_attachment(f.read_bytes(), maintype=main, subtype=sub, filename=f.name)
     if port == 465:
-        with smtplib.SMTP_SSL(host, port, timeout=30) as s:
+        with smtplib.SMTP_SSL(host, port, timeout=120) as s:
             s.login(user, pw); s.send_message(msg)
     else:
-        with smtplib.SMTP(host, port, timeout=30) as s:
+        with smtplib.SMTP(host, port, timeout=120) as s:
             s.starttls(); s.login(user, pw); s.send_message(msg)
     return True
