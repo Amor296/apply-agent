@@ -68,6 +68,17 @@ def run(dry: bool = False) -> str:
     seen |= {j["url"] for j in new}
     seen_file.write_text(json.dumps(sorted(seen)))
     summary = f"{date.today()}: {len(jobs)} jobs on {len({j['company'] for j in jobs})} boards, {len(new)} new, {len(picks)} fit the filter"
+    try:
+        from .replies import check as replies
+        got = replies()
+    except Exception as e:   # the inbox check must not stop the job finder
+        got, summary = [], summary + f", reply check failed ({type(e).__name__})"
+    if got:
+        items = "".join(f"<li><b>{'BOUNCE (address does not work)' if r['bounce'] else 'Reply'}</b> from {H.escape(r['who'])} "
+                        f"&lt;{H.escape(r['address'])}&gt;: {H.escape(r['subject'])}<br><i>{H.escape(r['snippet'])}</i></li>" for r in got)
+        if dry or not send(f"Apply Agent: {len(got)} repl{'ies' if len(got) != 1 else 'y'} to your outreach", f"<ol>{items}</ol>"):
+            print(re.sub(r"<[^>]+>", " ", items))
+        summary += f", {len(got)} replies"
     if not results:
         (OUT / "daily.log").open("a", encoding="utf-8").write(summary + "\n")
         return summary
