@@ -1,4 +1,5 @@
-"""Email through Gmail SMTP with an app password (GMAIL_ADDRESS, GMAIL_APP_PASSWORD in .env)."""
+"""Email by SMTP. Either Gmail (GMAIL_ADDRESS + GMAIL_APP_PASSWORD) or any SMTP server such as
+Brevo, with Midan's variable names (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM). Settings in .env."""
 from __future__ import annotations
 
 import os
@@ -7,14 +8,23 @@ from email.message import EmailMessage
 
 
 def send(subject: str, html: str, to: str | None = None) -> bool:
-    user, pw = os.environ.get("GMAIL_ADDRESS"), os.environ.get("GMAIL_APP_PASSWORD")
-    if not (user and pw):
+    e = os.environ.get
+    if e("SMTP_USER") and e("SMTP_PASSWORD"):
+        host, port, user, pw = e("SMTP_HOST", "smtp-relay.brevo.com"), int(e("SMTP_PORT", "587")), e("SMTP_USER"), e("SMTP_PASSWORD")
+        sender = e("SMTP_FROM", user)
+    elif e("GMAIL_ADDRESS") and e("GMAIL_APP_PASSWORD"):
+        host, port, user, pw = "smtp.gmail.com", 465, e("GMAIL_ADDRESS"), e("GMAIL_APP_PASSWORD").replace(" ", "")
+        sender = user
+    else:
         return False
     msg = EmailMessage()
-    msg["Subject"], msg["From"], msg["To"] = subject, user, to or user
+    msg["Subject"], msg["From"], msg["To"] = subject, sender, to or e("NOTIFY_TO") or e("GMAIL_ADDRESS") or sender
     msg.set_content("This email needs an HTML viewer.")
     msg.add_alternative(html, subtype="html")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-        s.login(user, pw.replace(" ", ""))
-        s.send_message(msg)
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=30) as s:
+            s.login(user, pw); s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=30) as s:
+            s.starttls(); s.login(user, pw); s.send_message(msg)
     return True

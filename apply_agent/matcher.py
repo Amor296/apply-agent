@@ -37,10 +37,14 @@ def degree_level(profile: Profile) -> int:
     return best
 
 
-def _sources(profile: Profile) -> list[tuple[str, str]]:
-    """(where, text) pairs the matcher searches, normalised to lower case with hyphens as spaces."""
+def _sources(profile: Profile, own_only: bool = False) -> list[tuple[str, str]]:
+    """(where, text) pairs the matcher searches, normalised to lower case with hyphens as spaces.
+    own_only: for a team project keep only my_part, so a skill counts only if the candidate did that part."""
     out = [("skills", s) for group in profile.skills.values() for s in group]
     for p in profile.projects:
+        if own_only and p.team:
+            out += [(p.name, p.my_part)] if p.my_part else []
+            continue
         out += [(p.name, x) for x in [*p.languages, *p.tags]]
         out += [(p.name, x) for x in [p.description, p.my_part, *p.bullets] if x]
     for e in profile.experience:
