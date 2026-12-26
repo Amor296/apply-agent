@@ -17,6 +17,7 @@ def _num(s: str) -> str:
 def profile_numbers(profile: Profile) -> set[str]:
     text = " ".join(t for _, t in _sources(profile))
     text += " " + " ".join(f"{x.start} {x.end}" for x in [*profile.experience, *profile.education])
+    text += " " + profile.contact.phone   # the candidate's own phone number is a fact too
     return {_num(n) for n in NUM.findall(text)}
 
 
