@@ -3,11 +3,14 @@ Brevo, with Midan's variable names (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWO
 from __future__ import annotations
 
 import os
+import mimetypes
 import smtplib
+from pathlib import Path
 from email.message import EmailMessage
 
 
-def send(subject: str, html: str, to: str | None = None) -> bool:
+def send(subject: str, html: str | None = None, to: str | None = None, text: str | None = None,
+         attachments: tuple = ()) -> bool:
     e = os.environ.get
     if e("SMTP_USER") and e("SMTP_PASSWORD"):
         host, port, user, pw = e("SMTP_HOST", "smtp-relay.brevo.com"), int(e("SMTP_PORT", "587")), e("SMTP_USER"), e("SMTP_PASSWORD")
@@ -19,8 +22,13 @@ def send(subject: str, html: str, to: str | None = None) -> bool:
         return False
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, sender, to or e("NOTIFY_TO") or e("GMAIL_ADDRESS") or sender
-    msg.set_content("This email needs an HTML viewer.")
-    msg.add_alternative(html, subtype="html")
+    msg.set_content(text or "This email needs an HTML viewer.")
+    if html:
+        msg.add_alternative(html, subtype="html")
+    for f in map(Path, attachments):
+        kind, _ = mimetypes.guess_type(f.name)
+        main, sub = (kind or "application/octet-stream").split("/")
+        msg.add_attachment(f.read_bytes(), maintype=main, subtype=sub, filename=f.name)
     if port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=30) as s:
             s.login(user, pw); s.send_message(msg)
