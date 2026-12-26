@@ -1,3 +1,6 @@
 pydantic>=2
 pyyaml
 pytest
+python-docx
+fpdf2
+pypdf

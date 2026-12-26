@@ -55,7 +55,8 @@ def assemble(raw: dict, profile: Profile) -> dict:
     """Copy facts from the profile by id; drop unknown ids."""
     cv = {"name": profile.contact.name, "contact": profile.contact.model_dump(), "headline": raw["headline"],
           "summary": raw["summary"], "skills": raw["skills"], "experience": [], "projects": [],
-          "education": [e.model_dump() for e in profile.education]}
+          "education": [e.model_dump() for e in profile.education],
+          "languages": [f"{l.name} ({l.level})" for l in profile.spoken_languages]}
     for it in raw["experience"]:
         i = int(it["id"][1:]) if it["id"][1:].isdigit() else -1
         if it["id"].startswith("E") and 0 <= i < len(profile.experience):
@@ -118,9 +119,12 @@ def generic(profile: Profile) -> dict:
     """The one-size CV a student sends everywhere: every job, the first 4 projects, all skills."""
     return {"headline": profile.contact.title, "summary": "",
             "skills": sorted({s for g in profile.skills.values() for s in g}),
-            "experience": [{"role": e.role, "org": e.org, "bullets": e.bullets} for e in profile.experience],
-            "projects": [{"name": p.name, "bullets": ([p.my_part] if p.my_part else []) + p.bullets} for p in profile.projects[:4]],
-            "education": [e.model_dump() for e in profile.education]}
+            "experience": [{"role": e.role, "org": e.org, "start": e.start, "end": e.end, "bullets": e.bullets} for e in profile.experience],
+            "projects": [{"name": p.name, "url": p.url, "label": f"Team project with {', '.join(p.team)}" if p.team else "",
+                          "bullets": ([f"My part: {p.my_part}"] if p.my_part else []) + p.bullets} for p in profile.projects[:4]],
+            "education": [e.model_dump() for e in profile.education],
+            "contact": profile.contact.model_dump(), "name": profile.contact.name,
+            "languages": [f"{l.name} ({l.level})" for l in profile.spoken_languages]}
 
 
 def text_of(cv: dict) -> str:
