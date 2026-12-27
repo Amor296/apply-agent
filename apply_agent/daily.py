@@ -45,13 +45,50 @@ def page_text(url: str) -> str:
     return re.sub(r"\n\s*\n+", "\n\n", re.sub(r"[ \t\xa0]+", " ", t)).strip()[:15000]
 
 
+def wait_online(tries: int = 20, pause: int = 30, sleep=None) -> bool:
+    """After the laptop wakes, the network can take a minute: wait up to ~10 minutes for it."""
+    import time
+    sleep = sleep or time.sleep
+    for i in range(tries):
+        try:
+            urllib.request.urlopen("https://www.google.com/generate_204", timeout=10).close()
+            return True
+        except Exception:
+            if i < tries - 1:
+                sleep(pause)
+    return False
+
+
+def fetch_jobs(get=None, tries: int = 3, pause: int = 60, sleep=None, usual: int | None = None) -> list[dict]:
+    """Fetch again if fewer than half the usual boards answered (a network blip), keep the fullest result."""
+    import time
+    get, sleep = get or all_jobs, sleep or time.sleep
+    mark = OUT / "boards.txt"
+    if usual is None:
+        usual = int(mark.read_text()) if mark.exists() else 0
+    best: list[dict] = []
+    for i in range(tries):
+        jobs = get()
+        if len({j["company"] for j in jobs}) > len({j["company"] for j in best}):
+            best = jobs
+        if len({j["company"] for j in best}) * 2 >= usual:
+            break
+        if i < tries - 1:
+            sleep(pause)
+    n = len({j["company"] for j in best})
+    if usual is not None and n * 2 >= usual and OUT.exists():
+        mark.write_text(str(max(n, usual * 3 // 4)))   # follows the real count slowly
+    return best
+
+
 def run(dry: bool = False) -> str:
     env()
+    wait_online()
     OUT.mkdir(exist_ok=True)
     seen_file = OUT / "seen.json"
     seen = set(json.loads(seen_file.read_text())) if seen_file.exists() else set()
     profile = load(ROOT / "profile.yaml")
-    jobs = all_jobs()
+    jobs = fetch_jobs()
     new = [j for j in jobs if j["url"] and j["url"] not in seen]
     picks = [j for j in new if JUNIOR.search(j["title"]) and FIELD.search(j["title"])
              and location_ok(j["location"], profile.preferences.locations)]
@@ -70,7 +107,10 @@ def run(dry: bool = False) -> str:
     summary = f"{date.today()}: {len(jobs)} jobs on {len({j['company'] for j in jobs})} boards, {len(new)} new, {len(picks)} fit the filter"
     try:
         from .replies import check as replies
-        got = replies()
+        try:
+            got = replies()
+        except Exception:   # one retry after a pause, for a slow network
+            import time; time.sleep(60); got = replies()
     except Exception as e:   # the inbox check must not stop the job finder
         got, summary = [], summary + f", reply check failed ({type(e).__name__})"
     if got:
