@@ -22,7 +22,7 @@ def _span(it: dict) -> str:
     return f"{a} - {b}" if a and b else a or b
 
 
-PDF_CONTACT = ("email", "phone", "city", "github")   # the PDF shows exactly these, in this order (Amr's choice)
+PDF_CONTACT = ("email", "phone", "city", "github", "website")   # the PDF shows exactly these, in this order (Amr's choice)
 
 
 def blocks(cv: dict, contact_fields=("email", "phone", "city", "linkedin", "github", "website")) -> list[tuple[str, str]]:
