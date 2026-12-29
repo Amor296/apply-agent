@@ -21,3 +21,13 @@ def test_wait_online_gives_up(monkeypatch):
     monkeypatch.setattr(daily.urllib.request, "urlopen", down)
     slept = []
     assert daily.wait_online(tries=3, pause=5, sleep=slept.append) is False and slept == [5, 5]
+
+
+def test_done_today(tmp_path):
+    from datetime import date
+    log = tmp_path / "daily.log"
+    assert daily.done_today(log) is False
+    log.write_text(f"{date.today()}: 0 jobs on 0 boards, 0 new\n", encoding="utf-8")
+    assert daily.done_today(log) is False          # an offline run does not count
+    log.write_text(f"{date.today()}: 65 jobs on 11 boards, 0 new\n", encoding="utf-8")
+    assert daily.done_today(log) is True

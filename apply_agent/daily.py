@@ -81,9 +81,21 @@ def fetch_jobs(get=None, tries: int = 3, pause: int = 60, sleep=None, usual: int
     return best
 
 
+def done_today(log: Path | None = None) -> bool:
+    """True once today has a run that reached the boards, so the hourly retries stop."""
+    log = log or OUT / "daily.log"
+    if not log.exists():
+        return False
+    today = str(date.today())
+    return any(l.startswith(today) and " 0 boards" not in l for l in log.read_text(encoding="utf-8").splitlines())
+
+
 def run(dry: bool = False) -> str:
     env()
-    wait_online()
+    if not dry and done_today():
+        return "already ran today"
+    if not wait_online():
+        return "offline, will try again next hour"
     OUT.mkdir(exist_ok=True)
     seen_file = OUT / "seen.json"
     seen = set(json.loads(seen_file.read_text())) if seen_file.exists() else set()
