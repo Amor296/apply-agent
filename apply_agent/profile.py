@@ -42,6 +42,7 @@ class Contact(BaseModel):
     github: str = ""
     linkedin: str = ""
     website: str = ""
+    orcid: str = ""
 
     @field_validator("email")
     @classmethod
